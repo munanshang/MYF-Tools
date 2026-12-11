@@ -1,83 +1,39 @@
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, onMounted } from 'vue'
 
 const loading = ref(true)
 const progress = ref(0)
 
-const messages = [
-  '正在初始化引擎...',
-  '加载工具模块...',
-  '校准编解码器...',
-  '组装文本处理器...',
-  '部署安全组件...',
-  '即将就绪...',
-]
-
-const currentMsg = computed(() => {
-  const p = progress.value
-  if (p < 10) return messages[0]
-  if (p < 30) return messages[1]
-  if (p < 50) return messages[2]
-  if (p < 70) return messages[3]
-  if (p < 90) return messages[4]
-  return messages[5]
-})
-
 onMounted(() => {
-  // staged fake-loading with small pauses
-  const stages = [
-    { target: 12, dur: 400 },
-    { target: 18, dur: 200 },
-    { target: 35, dur: 500 },
-    { target: 42, dur: 200 },
-    { target: 60, dur: 500 },
-    { target: 68, dur: 200 },
-    { target: 85, dur: 400 },
-    { target: 92, dur: 250 },
-    { target: 98, dur: 400 },
-    { target: 100, dur: 600 },
-  ]
+  const start = performance.now()
+  const duration = 420
 
-  let i = 0
-  let prev = 0
-
-  function runStage() {
-    if (i >= stages.length) {
-      setTimeout(() => {
-        loading.value = false
-      }, 500)
-      return
+  function tick(now: number) {
+    const t = Math.min((now - start) / duration, 1)
+    const eased = 1 - (1 - t) ** 2
+    progress.value = Math.round(eased * 100)
+    if (t < 1) {
+      requestAnimationFrame(tick)
+    } else {
+      loading.value = false
     }
-
-    const { target, dur } = stages[i]
-    const start = performance.now()
-    const from = prev
-
-    function tick(now: number) {
-      const elapsed = now - start
-      const t = Math.min(elapsed / dur, 1)
-      const eased = 1 - (1 - t) ** 2
-      progress.value = Math.round(from + (target - from) * eased)
-      if (t < 1) {
-        requestAnimationFrame(tick)
-      } else {
-        prev = target
-        i++
-        runStage()
-      }
-    }
-
-    requestAnimationFrame(tick)
   }
 
-  runStage()
+  requestAnimationFrame(tick)
 })
 </script>
 
 <template>
   <transition name="loader-fade">
-    <div v-if="loading" class="loader-overlay">
-      <!-- bg orbs -->
+    <div
+      v-if="loading"
+      class="loader-overlay"
+      role="progressbar"
+      :aria-valuenow="progress"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-label="正在加载"
+    >
       <div class="loader-bg">
         <span class="bg-orb orb-1" />
         <span class="bg-orb orb-2" />
@@ -85,17 +41,14 @@ onMounted(() => {
       </div>
 
       <div class="loader-content">
-        <!-- brand mark -->
         <div class="loader-mark">
           <img src="/logo.png" alt="logo" class="mark-logo" />
           <span class="mark-glow" />
         </div>
 
-        <!-- text -->
         <p class="loader-brand">码艺坊</p>
         <p class="loader-title">码艺坊在线工具箱</p>
 
-        <!-- progress track -->
         <div class="loader-bar-wrap">
           <div class="loader-track">
             <span class="track-bar" :style="{ width: progress + '%' }">
@@ -103,16 +56,7 @@ onMounted(() => {
             </span>
             <span class="track-glow" :style="{ left: progress + '%' }" />
           </div>
-          <div class="loader-dots">
-            <span
-              v-for="d in 5"
-              :key="d"
-              class="ldot"
-              :class="{ filled: progress >= d * 20 }"
-            />
-          </div>
         </div>
-        <p class="loader-hint">{{ currentMsg }}</p>
       </div>
     </div>
   </transition>
@@ -132,7 +76,6 @@ onMounted(() => {
   overflow: hidden;
 }
 
-/* ── animated bg orbs ────────────────────── */
 .loader-bg {
   position: absolute;
   inset: 0;
@@ -183,7 +126,6 @@ onMounted(() => {
   }
 }
 
-/* ── brand mark ──────────────────────────── */
 .loader-content {
   position: relative;
   z-index: 1;
@@ -230,15 +172,13 @@ onMounted(() => {
   50% { opacity: 0.45; transform: scale(1.15); }
 }
 
-/* ── text ────────────────────────────────── */
 .loader-brand {
   margin: 0 0 2px;
   font-size: 1.5rem;
   font-weight: 700;
   letter-spacing: 0.06em;
   color: var(--text-primary);
-  animation: text-in 0.6s var(--ease-out) both;
-  animation-delay: 0.1s;
+  animation: text-in 0.35s var(--ease-out) both;
 }
 
 .loader-title {
@@ -247,8 +187,8 @@ onMounted(() => {
   font-weight: 500;
   letter-spacing: 0.1em;
   color: var(--text-tertiary);
-  animation: text-in 0.6s var(--ease-out) both;
-  animation-delay: 0.25s;
+  animation: text-in 0.35s var(--ease-out) both;
+  animation-delay: 0.08s;
 }
 
 @keyframes text-in {
@@ -262,10 +202,9 @@ onMounted(() => {
   }
 }
 
-/* ── progress track ──────────────────────── */
 .loader-bar-wrap {
   width: 220px;
-  margin: 0 auto 12px;
+  margin: 0 auto;
 }
 
 .loader-track {
@@ -283,7 +222,6 @@ onMounted(() => {
   height: 100%;
   border-radius: 4px;
   background: var(--brand-gradient);
-  transition: width 0.2s ease;
   overflow: hidden;
 }
 
@@ -318,43 +256,11 @@ onMounted(() => {
   box-shadow:
     0 0 8px rgb(99 102 241 / 60%),
     0 0 20px rgb(99 102 241 / 30%);
-  transition: left 0.2s ease;
   pointer-events: none;
 }
 
-.loader-dots {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 8px;
-  padding: 0 4px;
-}
-
-.ldot {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--border-default);
-  transition:
-    background var(--duration-fast) ease,
-    box-shadow var(--duration-fast) ease;
-}
-
-.ldot.filled {
-  background: var(--brand-500);
-  box-shadow: 0 0 6px rgb(99 102 241 / 40%);
-}
-
-.loader-hint {
-  margin: 10px 0 0;
-  font-size: 0.75rem;
-  font-weight: 500;
-  color: var(--text-tertiary);
-  min-height: 1.2em;
-}
-
-/* ── exit transition ─────────────────────── */
 .loader-fade-leave-active {
-  transition: opacity 0.45s ease;
+  transition: opacity 0.28s ease;
 }
 
 .loader-fade-leave-to {

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import { copyText } from '../../utils/clipboard'
 
 const input = ref('')
 const output = ref('')
@@ -37,9 +38,7 @@ function minifyJson() {
 }
 
 function copyOutput() {
-  if (output.value) {
-    navigator.clipboard.writeText(output.value)
-  }
+  copyText(output.value)
 }
 
 function clearAll() {

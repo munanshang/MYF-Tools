@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import { copyText } from '../utils/clipboard'
 
 const tab = ref<'wechat' | 'email' | 'request'>('wechat')
 
 function copyEmail() {
-  navigator.clipboard.writeText('shuai.qi@outlook.com')
+  copyText('shuai.qi@outlook.com', '邮箱已复制')
 }
 </script>
 

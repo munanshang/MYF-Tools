@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import { copyText } from '../../utils/clipboard'
 
 interface IpInfo {
   ip: string
@@ -38,7 +39,7 @@ async function lookup() {
 }
 
 function copy(v: string) {
-  navigator.clipboard.writeText(v)
+  copyText(v)
 }
 </script>
 

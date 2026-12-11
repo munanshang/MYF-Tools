@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import { copyText } from '../../utils/clipboard'
 
 const raw = ref('')
 const encoded = ref('')
@@ -25,7 +26,7 @@ function decodeUrl() {
 
 function copy(field: 'raw' | 'encoded') {
   const value = field === 'raw' ? raw.value : encoded.value
-  if (value) navigator.clipboard.writeText(value)
+  copyText(value)
 }
 
 function clearAll() {

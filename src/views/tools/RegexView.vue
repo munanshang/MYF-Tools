@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
+import { escapeHtml } from '../../utils/html'
 
 const pattern = ref('')
 const flags = ref('g')
@@ -34,8 +35,22 @@ function runTest() {
 }
 
 function highlightMatch(text: string): string {
-  if (!regex.value || !text) return text
-  return text.replace(regex.value, (m) => `<mark class="hl">${m}</mark>`)
+  if (!regex.value || !text) return escapeHtml(text)
+  const flags = regex.value.flags.includes('g')
+    ? regex.value.flags
+    : `${regex.value.flags}g`
+  const r = new RegExp(regex.value.source, flags)
+  let result = ''
+  let lastIndex = 0
+  let m: RegExpExecArray | null
+  while ((m = r.exec(text)) !== null) {
+    result += escapeHtml(text.slice(lastIndex, m.index))
+    result += `<mark class="hl">${escapeHtml(m[0])}</mark>`
+    lastIndex = m.index + m[0].length
+    if (m[0].length === 0) r.lastIndex++
+  }
+  result += escapeHtml(text.slice(lastIndex))
+  return result
 }
 
 const highlighted = computed(() => highlightMatch(testStr.value))

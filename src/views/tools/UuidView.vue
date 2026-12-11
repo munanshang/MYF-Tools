@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import { copyText } from '../../utils/clipboard'
 
 const count = ref(1)
 const uuids = ref<string[]>([])
@@ -20,13 +21,11 @@ function generate() {
 }
 
 function copyOne(id: string) {
-  navigator.clipboard.writeText(id)
+  copyText(id)
 }
 
 function copyAll() {
-  if (uuids.value.length) {
-    navigator.clipboard.writeText(uuids.value.join('\n'))
-  }
+  copyText(uuids.value.join('\n'))
 }
 
 function clearAll() {

@@ -145,6 +145,24 @@ export const tools: ToolMeta[] = [
     category: '常用转换',
     component: () => import('../views/tools/TokenView.vue'),
   },
+  {
+    id: 'wechat-chat',
+    title: '微信对话生成器',
+    description: '复刻微信 8.x 聊天界面，支持红包转账、引用、批量脚本与长图导出',
+    path: '/tools/wechat-chat',
+    icon: '💬',
+    category: '趣味生成',
+    component: () => import('../views/tools/WechatChatView.vue'),
+  },
+  {
+    id: 'sms-chat',
+    title: '短信信息生成',
+    description: '模拟验证码、快递、银行、客服与亲友短信，支持 iOS / 安卓样式与 PNG 长图导出',
+    path: '/tools/sms-chat',
+    icon: '✉️',
+    category: '趣味生成',
+    component: () => import('../views/tools/SmsChatView.vue'),
+  },
 ]
 
 export function getToolByPath(path: string): ToolMeta | undefined {

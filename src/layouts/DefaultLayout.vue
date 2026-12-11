@@ -40,7 +40,7 @@ function goTool(path: string) {
 <template>
   <div class="layout">
     <a-layout-header class="header">
-      <div class="header-inner">
+      <div class="header-inner" :class="{ 'is-wide': isHome }">
         <div class="header-left">
           <a-button
             v-if="!isHome"
@@ -123,7 +123,7 @@ function goTool(path: string) {
       </a-list>
     </a-drawer>
 
-    <main class="main">
+    <main class="main" :class="{ 'is-wide': isHome }">
       <router-view />
     </main>
 
@@ -191,6 +191,10 @@ function goTool(path: string) {
   height: 100%;
   max-width: var(--content-max);
   margin: 0 auto;
+}
+
+.header-inner.is-wide {
+  max-width: var(--content-max-wide);
 }
 
 .header-left,
@@ -262,6 +266,10 @@ function goTool(path: string) {
   margin: 0 auto;
   padding: 20px 16px;
   box-sizing: border-box;
+}
+
+.main.is-wide {
+  max-width: var(--content-max-wide);
 }
 
 .drawer-title {

@@ -25,7 +25,8 @@
   --text-tertiary: #94a3b8;
 
   /* Layout */
-  --content-max: 960px;
+  --content-max: 1200px;
+  --content-max-wide: 1800px;
   --header-height: 56px;
   --radius-sm: 8px;
   --radius-md: 12px;

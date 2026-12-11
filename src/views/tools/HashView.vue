@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { md5, sha1, sha256 } from '../../utils/hash'
+import { copyText } from '../../utils/clipboard'
 
 const input = ref('')
 const md5Result = ref('')
@@ -31,7 +32,7 @@ async function compute() {
 }
 
 function copy(value: string) {
-  if (value) navigator.clipboard.writeText(value)
+  copyText(value)
 }
 
 function clearAll() {

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
+import { copyText } from '../../utils/clipboard'
 
 const r = ref(99)
 const g = ref(102)
@@ -47,7 +48,7 @@ function onPickerInput(e: Event) {
 }
 
 function copy(v: string) {
-  navigator.clipboard.writeText(v)
+  copyText(v)
 }
 </script>
 

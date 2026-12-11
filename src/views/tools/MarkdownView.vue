@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import { marked } from 'marked'
+import DOMPurify from 'dompurify'
+import { copyText } from '../../utils/clipboard'
 
 marked.setOptions({ breaks: true, gfm: true })
 
@@ -9,11 +11,12 @@ const previewMode = ref(false)
 
 const html = computed(() => {
   if (!md.value.trim()) return ''
-  return marked.parse(md.value) as string
+  const raw = marked.parse(md.value) as string
+  return DOMPurify.sanitize(raw)
 })
 
 function copyHtml() {
-  navigator.clipboard.writeText(html.value)
+  copyText(html.value)
 }
 </script>
 

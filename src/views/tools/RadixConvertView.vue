@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import { copyText } from '../../utils/clipboard'
 
 type Radix = 2 | 8 | 10 | 16
 
@@ -61,7 +62,7 @@ function convert() {
 }
 
 function copy(value: string) {
-  if (value) navigator.clipboard.writeText(value)
+  copyText(value)
 }
 
 function clearAll() {
